@@ -318,3 +318,42 @@ void drawWin() {
     drawText("Press ESC to Exit", WINDOW_WIDTH / 2 - 65, WINDOW_HEIGHT / 2 - 110, GLUT_BITMAP_HELVETICA_18);
 }
 
+
+void display() {
+    glClear(GL_COLOR_BUFFER_BIT);
+    
+    switch (gameState) {
+        case MENU:
+            drawMenu();
+            break;
+        case PLAYING:
+            drawGame();
+            break;
+        case PAUSED:
+            drawPaused();
+            break;
+        case GAME_OVER:
+            drawGameOver();
+            break;
+        case WIN:
+            drawWin();
+            break;
+    }
+    
+    glutSwapBuffers();
+}
+
+void spawnPowerUp(float x, float y) {
+    if (powerUpCount < 10 && rand() % 100 < 30) { // 30% chance
+        powerUps[powerUpCount].x = x;
+        powerUps[powerUpCount].y = y;
+        powerUps[powerUpCount].size = 10;
+        powerUps[powerUpCount].dy = -2.0f;
+        powerUps[powerUpCount].active = true;
+        
+        int randType = rand() % 5;
+        powerUps[powerUpCount].type = (PowerUpType)randType;
+        
+        powerUpCount++;
+    }
+}
