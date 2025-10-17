@@ -280,3 +280,41 @@ void drawPaused() {
     drawText("Press P to Resume", WINDOW_WIDTH / 2 - 70, WINDOW_HEIGHT / 2 - 20, GLUT_BITMAP_HELVETICA_18);
     drawText("Press ESC to Exit", WINDOW_WIDTH / 2 - 65, WINDOW_HEIGHT / 2 - 50, GLUT_BITMAP_HELVETICA_18);
 }
+
+
+void drawGameOver() {
+    char buffer[100];
+    
+    glColor3f(1.0f, 0.3f, 0.3f);
+    drawText("GAME OVER", WINDOW_WIDTH / 2 - 70, WINDOW_HEIGHT / 2 + 50, GLUT_BITMAP_TIMES_ROMAN_24);
+    
+    glColor3f(1.0f, 1.0f, 1.0f);
+    sprintf(buffer, "Final Score: %d", score);
+    drawText(buffer, WINDOW_WIDTH / 2 - 60, WINDOW_HEIGHT / 2, GLUT_BITMAP_HELVETICA_18);
+    
+    sprintf(buffer, "Time: %.1f seconds", gameTime);
+    drawText(buffer, WINDOW_WIDTH / 2 - 70, WINDOW_HEIGHT / 2 - 30, GLUT_BITMAP_HELVETICA_18);
+    
+    glColor3f(0.8f, 0.8f, 0.8f);
+    drawText("Press SPACE to Restart", WINDOW_WIDTH / 2 - 85, WINDOW_HEIGHT / 2 - 80, GLUT_BITMAP_HELVETICA_18);
+    drawText("Press ESC to Exit", WINDOW_WIDTH / 2 - 65, WINDOW_HEIGHT / 2 - 110, GLUT_BITMAP_HELVETICA_18);
+}
+
+void drawWin() {
+    char buffer[100];
+    
+    glColor3f(0.2f, 1.0f, 0.2f);
+    drawText("YOU WIN!", WINDOW_WIDTH / 2 - 60, WINDOW_HEIGHT / 2 + 50, GLUT_BITMAP_TIMES_ROMAN_24);
+    
+    glColor3f(1.0f, 1.0f, 1.0f);
+    sprintf(buffer, "Final Score: %d", score);
+    drawText(buffer, WINDOW_WIDTH / 2 - 60, WINDOW_HEIGHT / 2, GLUT_BITMAP_HELVETICA_18);
+    
+    sprintf(buffer, "Time: %.1f seconds", gameTime);
+    drawText(buffer, WINDOW_WIDTH / 2 - 70, WINDOW_HEIGHT / 2 - 30, GLUT_BITMAP_HELVETICA_18);
+    
+    glColor3f(0.8f, 0.8f, 0.8f);
+    drawText("Press SPACE to Play Again", WINDOW_WIDTH / 2 - 95, WINDOW_HEIGHT / 2 - 80, GLUT_BITMAP_HELVETICA_18);
+    drawText("Press ESC to Exit", WINDOW_WIDTH / 2 - 65, WINDOW_HEIGHT / 2 - 110, GLUT_BITMAP_HELVETICA_18);
+}
+
