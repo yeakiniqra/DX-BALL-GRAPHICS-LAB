@@ -152,3 +152,37 @@ void drawText(const char* text, float x, float y, void* font) {
         text++;
     }
 }
+
+void drawRect(float x, float y, float width, float height) {
+    glBegin(GL_QUADS);
+    glVertex2f(x, y);
+    glVertex2f(x + width, y);
+    glVertex2f(x + width, y + height);
+    glVertex2f(x, y + height);
+    glEnd();
+}
+
+void drawCircle(float x, float y, float radius) {
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex2f(x, y);
+    for (int i = 0; i <= 30; i++) {
+        float angle = i * 2.0f * 3.14159f / 30;
+        glVertex2f(x + cos(angle) * radius, y + sin(angle) * radius);
+    }
+    glEnd();
+}
+
+void drawMenu() {
+    glColor3f(1.0f, 1.0f, 1.0f);
+    drawText("DX BALL", WINDOW_WIDTH / 2 - 50, WINDOW_HEIGHT / 2 + 100, GLUT_BITMAP_TIMES_ROMAN_24);
+    
+    glColor3f(0.8f, 0.8f, 0.8f);
+    drawText("Press SPACE to Start", WINDOW_WIDTH / 2 - 80, WINDOW_HEIGHT / 2, GLUT_BITMAP_HELVETICA_18);
+    drawText("Press ESC to Exit", WINDOW_WIDTH / 2 - 70, WINDOW_HEIGHT / 2 - 40, GLUT_BITMAP_HELVETICA_18);
+    
+    glColor3f(0.6f, 0.6f, 0.6f);
+    drawText("Controls:", 50, 150, GLUT_BITMAP_HELVETICA_12);
+    drawText("Move Mouse or Arrow Keys - Move Paddle", 50, 130, GLUT_BITMAP_HELVETICA_12);
+    drawText("P - Pause Game", 50, 110, GLUT_BITMAP_HELVETICA_12);
+    drawText("Power-ups: Extra Life, Speed Change, Paddle Size", 50, 90, GLUT_BITMAP_HELVETICA_12);
+}
