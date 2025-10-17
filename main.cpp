@@ -186,3 +186,97 @@ void drawMenu() {
     drawText("P - Pause Game", 50, 110, GLUT_BITMAP_HELVETICA_12);
     drawText("Power-ups: Extra Life, Speed Change, Paddle Size", 50, 90, GLUT_BITMAP_HELVETICA_12);
 }
+
+void drawGame() {
+    char buffer[100];
+    
+    // Draw bricks
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 10; j++) {
+            if (bricks[i][j].active) {
+                // Set color based on brick color and hits
+                float brightness = (bricks[i][j].hits == 2) ? 1.0f : 0.7f;
+                switch (bricks[i][j].color) {
+                    case 0: glColor3f(1.0f * brightness, 0.2f * brightness, 0.2f * brightness); break;
+                    case 1: glColor3f(0.2f * brightness, 1.0f * brightness, 0.2f * brightness); break;
+                    case 2: glColor3f(0.2f * brightness, 0.4f * brightness, 1.0f * brightness); break;
+                    case 3: glColor3f(1.0f * brightness, 1.0f * brightness, 0.2f * brightness); break;
+                    case 4: glColor3f(1.0f * brightness, 0.6f * brightness, 0.2f * brightness); break;
+                }
+                drawRect(bricks[i][j].x, bricks[i][j].y, bricks[i][j].width, bricks[i][j].height);
+                
+                // Draw border
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glLineWidth(2.0f);
+                glBegin(GL_LINE_LOOP);
+                glVertex2f(bricks[i][j].x, bricks[i][j].y);
+                glVertex2f(bricks[i][j].x + bricks[i][j].width, bricks[i][j].y);
+                glVertex2f(bricks[i][j].x + bricks[i][j].width, bricks[i][j].y + bricks[i][j].height);
+                glVertex2f(bricks[i][j].x, bricks[i][j].y + bricks[i][j].height);
+                glEnd();
+            }
+        }
+    }
+    
+    // Draw paddle
+    glColor3f(0.9f, 0.9f, 0.9f);
+    drawRect(paddle.x, paddle.y, paddle.width, paddle.height);
+    glColor3f(0.3f, 0.3f, 0.3f);
+    glLineWidth(2.0f);
+    glBegin(GL_LINE_LOOP);
+    glVertex2f(paddle.x, paddle.y);
+    glVertex2f(paddle.x + paddle.width, paddle.y);
+    glVertex2f(paddle.x + paddle.width, paddle.y + paddle.height);
+    glVertex2f(paddle.x, paddle.y + paddle.height);
+    glEnd();
+    
+    // Draw ball
+    glColor3f(1.0f, 0.3f, 0.3f);
+    drawCircle(ball.x, ball.y, ball.radius);
+    glColor3f(1.0f, 0.6f, 0.6f);
+    drawCircle(ball.x, ball.y, ball.radius * 0.5f);
+    
+    // Draw power-ups
+    for (int i = 0; i < powerUpCount; i++) {
+        if (powerUps[i].active) {
+            switch (powerUps[i].type) {
+                case EXTRA_LIFE: glColor3f(0.2f, 1.0f, 0.2f); break;
+                case FASTER_BALL: glColor3f(1.0f, 0.2f, 0.2f); break;
+                case WIDER_PADDLE: glColor3f(0.2f, 0.4f, 1.0f); break;
+                case SLOWER_BALL: glColor3f(0.2f, 1.0f, 1.0f); break;
+                case SHRINK_PADDLE: glColor3f(1.0f, 0.5f, 0.0f); break;
+            }
+            drawCircle(powerUps[i].x, powerUps[i].y, powerUps[i].size);
+        }
+    }
+    
+    // Draw HUD
+    glColor3f(1.0f, 1.0f, 1.0f);
+    sprintf(buffer, "Lives: %d", lives);
+    drawText(buffer, 10, WINDOW_HEIGHT - 20, GLUT_BITMAP_HELVETICA_18);
+    
+    sprintf(buffer, "Score: %d", score);
+    drawText(buffer, 150, WINDOW_HEIGHT - 20, GLUT_BITMAP_HELVETICA_18);
+    
+    sprintf(buffer, "Time: %.1f", gameTime);
+    drawText(buffer, 350, WINDOW_HEIGHT - 20, GLUT_BITMAP_HELVETICA_18);
+    
+    sprintf(buffer, "Bricks: %d/%d", activeBricks, totalBricks);
+    drawText(buffer, 550, WINDOW_HEIGHT - 20, GLUT_BITMAP_HELVETICA_18);
+}
+
+void drawPaused() {
+    drawGame();
+    
+    // Draw semi-transparent overlay
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f(0.0f, 0.0f, 0.0f, 0.7f);
+    drawRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+    glDisable(GL_BLEND);
+    
+    glColor3f(1.0f, 1.0f, 1.0f);
+    drawText("PAUSED", WINDOW_WIDTH / 2 - 40, WINDOW_HEIGHT / 2 + 20, GLUT_BITMAP_TIMES_ROMAN_24);
+    drawText("Press P to Resume", WINDOW_WIDTH / 2 - 70, WINDOW_HEIGHT / 2 - 20, GLUT_BITMAP_HELVETICA_18);
+    drawText("Press ESC to Exit", WINDOW_WIDTH / 2 - 65, WINDOW_HEIGHT / 2 - 50, GLUT_BITMAP_HELVETICA_18);
+}
