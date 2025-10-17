@@ -1,0 +1,154 @@
+#ifdef __APPLE__
+#include <GLUT/glut.h>
+#else
+#include <GL/glut.h>
+#endif
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <time.h>
+#include <string.h>
+
+// Window dimensions
+#define WINDOW_WIDTH 800
+#define WINDOW_HEIGHT 600
+
+// Game states
+enum GameState { MENU, PLAYING, PAUSED, GAME_OVER, WIN };
+GameState gameState = MENU;
+
+// Paddle
+struct Paddle {
+    float x, y;
+    float width, height;
+    float speed;
+} paddle;
+
+// Ball
+struct Ball {
+    float x, y;
+    float radius;
+    float dx, dy;
+    float speed;
+    bool active;
+} ball;
+
+// Brick
+struct Brick {
+    float x, y;
+    float width, height;
+    bool active;
+    int color; // 0=red, 1=green, 2=blue, 3=yellow, 4=orange
+    int hits; // hits needed to destroy
+} bricks[8][10];
+
+// Power-ups
+enum PowerUpType { EXTRA_LIFE, FASTER_BALL, WIDER_PADDLE, SLOWER_BALL, SHRINK_PADDLE };
+struct PowerUp {
+    float x, y;
+    float size;
+    float dy;
+    bool active;
+    PowerUpType type;
+} powerUps[10];
+int powerUpCount = 0;
+
+// Game variables
+int lives = 3;
+int score = 0;
+int totalBricks = 0;
+int activeBricks = 0;
+float gameTime = 0;
+float lastTime = 0;
+bool gamePaused = false;
+
+// Mouse position
+int mouseX = WINDOW_WIDTH / 2;
+
+// Function declarations
+void init();
+void display();
+void reshape(int w, int h);
+void keyboard(unsigned char key, int x, int y);
+void mouse(int button, int state, int x, int y);
+void mouseMotion(int x, int y);
+void timer(int value);
+void drawText(const char* text, float x, float y, void* font);
+void drawRect(float x, float y, float width, float height);
+void drawCircle(float x, float y, float radius);
+void initBricks();
+void resetBall();
+void updateGame();
+void checkCollisions();
+void drawMenu();
+void drawGame();
+void drawPaused();
+void drawGameOver();
+void spawnPowerUp(float x, float y);
+void updatePowerUps();
+void applyPowerUp(PowerUpType type);
+
+void init() {
+    glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluOrtho2D(0, WINDOW_WIDTH, 0, WINDOW_HEIGHT);
+    
+    // Initialize paddle
+    paddle.width = 100;
+    paddle.height = 15;
+    paddle.x = WINDOW_WIDTH / 2 - paddle.width / 2;
+    paddle.y = 30;
+    paddle.speed = 8.0f;
+    
+    // Initialize ball
+    ball.radius = 8;
+    ball.speed = 3.0f;
+    resetBall();
+    
+    // Initialize bricks
+    initBricks();
+    
+    // Seed random
+    srand(time(NULL));
+    
+    lastTime = glutGet(GLUT_ELAPSED_TIME) / 1000.0f;
+}
+
+void initBricks() {
+    totalBricks = 0;
+    activeBricks = 0;
+    
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 10; j++) {
+            bricks[i][j].width = 70;
+            bricks[i][j].height = 20;
+            bricks[i][j].x = j * 80 + 10;
+            bricks[i][j].y = WINDOW_HEIGHT - (i * 30 + 50);
+            bricks[i][j].active = true;
+            bricks[i][j].color = i % 5;
+            bricks[i][j].hits = (i < 2) ? 2 : 1; // Top 2 rows need 2 hits
+            totalBricks++;
+            activeBricks++;
+        }
+    }
+}
+
+void resetBall() {
+    ball.x = paddle.x + paddle.width / 2;
+    ball.y = paddle.y + paddle.height + ball.radius + 5;
+    float angle = -60 + (rand() % 60); // -60 to 0 degrees
+    angle = angle * 3.14159f / 180.0f;
+    ball.dx = ball.speed * sin(angle);
+    ball.dy = ball.speed * cos(angle);
+    ball.active = true;
+}
+
+void drawText(const char* text, float x, float y, void* font) {
+    glRasterPos2f(x, y);
+    while (*text) {
+        glutBitmapCharacter(font, *text);
+        text++;
+    }
+}
