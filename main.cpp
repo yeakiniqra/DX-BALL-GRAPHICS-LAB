@@ -492,3 +492,128 @@ void checkCollisions() {
         }
     }
 }
+
+void updateGame() {
+    if (gameState != PLAYING) return;
+    
+    // Update ball position
+    ball.x += ball.dx;
+    ball.y += ball.dy;
+    
+    // Gradually increase ball speed
+    float speedIncrease = 0.001f;
+    float magnitude = sqrt(ball.dx * ball.dx + ball.dy * ball.dy);
+    if (magnitude < 8.0f) {
+        ball.dx += ball.dx / magnitude * speedIncrease;
+        ball.dy += ball.dy / magnitude * speedIncrease;
+    }
+    
+    // Update power-ups
+    updatePowerUps();
+    
+    // Check collisions
+    checkCollisions();
+    
+    // Update game time
+    float currentTime = glutGet(GLUT_ELAPSED_TIME) / 1000.0f;
+    gameTime += currentTime - lastTime;
+    lastTime = currentTime;
+}
+
+void keyboard(unsigned char key, int x, int y) {
+    switch (key) {
+        case 27: // ESC
+            exit(0);
+            break;
+        case ' ':
+            if (gameState == MENU || gameState == GAME_OVER || gameState == WIN) {
+                lives = 3;
+                score = 0;
+                gameTime = 0;
+                powerUpCount = 0;
+                paddle.width = 100;
+                ball.speed = 3.0f;
+                initBricks();
+                resetBall();
+                gameState = PLAYING;
+                lastTime = glutGet(GLUT_ELAPSED_TIME) / 1000.0f;
+            }
+            break;
+        case 'p':
+        case 'P':
+            if (gameState == PLAYING) {
+                gameState = PAUSED;
+            } else if (gameState == PAUSED) {
+                gameState = PLAYING;
+                lastTime = glutGet(GLUT_ELAPSED_TIME) / 1000.0f;
+            }
+            break;
+    }
+    glutPostRedisplay();
+}
+
+void specialKeys(int key, int x, int y) {
+    if (gameState == PLAYING) {
+        switch (key) {
+            case GLUT_KEY_LEFT:
+                paddle.x -= paddle.speed;
+                if (paddle.x < 0) paddle.x = 0;
+                break;
+            case GLUT_KEY_RIGHT:
+                paddle.x += paddle.speed;
+                if (paddle.x + paddle.width > WINDOW_WIDTH) 
+                    paddle.x = WINDOW_WIDTH - paddle.width;
+                break;
+        }
+    }
+    glutPostRedisplay();
+}
+
+void mouseMotion(int x, int y) {
+    if (gameState == PLAYING) {
+        paddle.x = x - paddle.width / 2;
+        if (paddle.x < 0) paddle.x = 0;
+        if (paddle.x + paddle.width > WINDOW_WIDTH) 
+            paddle.x = WINDOW_WIDTH - paddle.width;
+    }
+    glutPostRedisplay();
+}
+
+void passiveMouseMotion(int x, int y) {
+    mouseMotion(x, y);
+}
+
+void timer(int value) {
+    updateGame();
+    glutPostRedisplay();
+    glutTimerFunc(16, timer, 0); // ~60 FPS
+}
+
+void reshape(int w, int h) {
+    glViewport(0, 0, w, h);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluOrtho2D(0, WINDOW_WIDTH, 0, WINDOW_HEIGHT);
+    glMatrixMode(GL_MODELVIEW);
+}
+
+int main(int argc, char** argv) {
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
+    glutInitWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+    glutInitWindowPosition(100, 100);
+    glutCreateWindow("DX Ball - CSE 426 Project");
+    
+    init();
+    
+    glutDisplayFunc(display);
+    glutReshapeFunc(reshape);
+    glutKeyboardFunc(keyboard);
+    glutSpecialFunc(specialKeys);
+    glutMotionFunc(mouseMotion);
+    glutPassiveMotionFunc(passiveMouseMotion);
+    glutTimerFunc(0, timer, 0);
+    
+    glutMainLoop();
+    return 0;
+}
