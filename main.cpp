@@ -357,3 +357,138 @@ void spawnPowerUp(float x, float y) {
         powerUpCount++;
     }
 }
+
+void applyPowerUp(PowerUpType type) {
+    switch (type) {
+        case EXTRA_LIFE:
+            lives++;
+            break;
+        case FASTER_BALL:
+            ball.speed += 1.0f;
+            if (ball.speed > 8.0f) ball.speed = 8.0f;
+            break;
+        case WIDER_PADDLE:
+            paddle.width += 20;
+            if (paddle.width > 200) paddle.width = 200;
+            break;
+        case SLOWER_BALL:
+            ball.speed -= 1.0f;
+            if (ball.speed < 2.0f) ball.speed = 2.0f;
+            break;
+        case SHRINK_PADDLE:
+            paddle.width -= 20;
+            if (paddle.width < 50) paddle.width = 50;
+            break;
+    }
+}
+
+void updatePowerUps() {
+    for (int i = 0; i < powerUpCount; i++) {
+        if (powerUps[i].active) {
+            powerUps[i].y += powerUps[i].dy;
+            
+            // Check collision with paddle
+            if (powerUps[i].y - powerUps[i].size <= paddle.y + paddle.height &&
+                powerUps[i].y + powerUps[i].size >= paddle.y &&
+                powerUps[i].x + powerUps[i].size >= paddle.x &&
+                powerUps[i].x - powerUps[i].size <= paddle.x + paddle.width) {
+                applyPowerUp(powerUps[i].type);
+                powerUps[i].active = false;
+                score += 50;
+            }
+            
+            // Remove if off screen
+            if (powerUps[i].y < 0) {
+                powerUps[i].active = false;
+            }
+        }
+    }
+}
+
+void checkCollisions() {
+    // Ball-wall collisions
+    if (ball.x - ball.radius <= 0 || ball.x + ball.radius >= WINDOW_WIDTH) {
+        ball.dx = -ball.dx;
+    }
+    if (ball.y + ball.radius >= WINDOW_HEIGHT) {
+        ball.dy = -ball.dy;
+    }
+    
+    // Ball falls below paddle
+    if (ball.y - ball.radius <= 0) {
+        lives--;
+        if (lives <= 0) {
+            gameState = GAME_OVER;
+        } else {
+            resetBall();
+        }
+        return;
+    }
+    
+    // Ball-paddle collision
+    if (ball.y - ball.radius <= paddle.y + paddle.height &&
+        ball.y + ball.radius >= paddle.y &&
+        ball.x >= paddle.x &&
+        ball.x <= paddle.x + paddle.width) {
+        if (ball.dy < 0) {
+            ball.dy = -ball.dy;
+            // Add spin based on where it hit the paddle
+            float hitPos = (ball.x - paddle.x) / paddle.width; // 0 to 1
+            float angle = (hitPos - 0.5f) * 60.0f; // -30 to 30 degrees
+            angle = angle * 3.14159f / 180.0f;
+            float speed = sqrt(ball.dx * ball.dx + ball.dy * ball.dy);
+            ball.dx = speed * sin(angle);
+            ball.dy = speed * cos(angle);
+            if (ball.dy < 0) ball.dy = -ball.dy;
+        }
+    }
+    
+    // Ball-brick collisions
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 10; j++) {
+            if (bricks[i][j].active) {
+                if (ball.x + ball.radius >= bricks[i][j].x &&
+                    ball.x - ball.radius <= bricks[i][j].x + bricks[i][j].width &&
+                    ball.y + ball.radius >= bricks[i][j].y &&
+                    ball.y - ball.radius <= bricks[i][j].y + bricks[i][j].height) {
+                    
+                    // Determine collision side
+                    float overlapLeft = ball.x + ball.radius - bricks[i][j].x;
+                    float overlapRight = bricks[i][j].x + bricks[i][j].width - (ball.x - ball.radius);
+                    float overlapTop = bricks[i][j].y + bricks[i][j].height - (ball.y - ball.radius);
+                    float overlapBottom = ball.y + ball.radius - bricks[i][j].y;
+                    
+                    float minOverlap = overlapLeft;
+                    if (overlapRight < minOverlap) minOverlap = overlapRight;
+                    if (overlapTop < minOverlap) minOverlap = overlapTop;
+                    if (overlapBottom < minOverlap) minOverlap = overlapBottom;
+                    
+                    if (minOverlap == overlapLeft || minOverlap == overlapRight) {
+                        ball.dx = -ball.dx;
+                    } else {
+                        ball.dy = -ball.dy;
+                    }
+                    
+                    bricks[i][j].hits--;
+                    if (bricks[i][j].hits <= 0) {
+                        bricks[i][j].active = false;
+                        activeBricks--;
+                        score += 10;
+                        
+                        // Spawn power-up
+                        spawnPowerUp(bricks[i][j].x + bricks[i][j].width / 2,
+                                    bricks[i][j].y + bricks[i][j].height / 2);
+                        
+                        if (activeBricks == 0) {
+                            gameState = WIN;
+                        }
+                    } else {
+                        score += 5;
+                    }
+                    
+                    return;
+                }
+            }
+        }
+    }
+}
